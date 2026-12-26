@@ -3,72 +3,48 @@ import math, random, select, signal, sys, termios, time, tty, shutil
 
 THEMES = {
     "sakura": {
-        "trunk": (110, 75, 58),
-        "branch": (135, 95, 72),
-        "leaves": [(255, 183, 197), (255, 154, 178), (242, 121, 153), (255, 214, 224)],
-        "petal": (255, 200, 215),
+        "trunk": (96, 62, 48),
+        "branch": (126, 84, 64),
+        "leaves": [(255, 178, 196), (255, 145, 172), (236, 110, 146), (255, 212, 224)],
+        "petal": (255, 196, 214),
         "sky": "dusk",
     },
     "maple": {
-        "trunk": (92, 64, 51),
-        "branch": (120, 82, 62),
-        "leaves": [(217, 79, 48), (240, 124, 41), (186, 45, 38), (247, 178, 72)],
-        "petal": (235, 105, 45),
+        "trunk": (84, 56, 44),
+        "branch": (116, 74, 54),
+        "leaves": [(218, 72, 42), (242, 122, 36), (178, 42, 34), (248, 182, 68)],
+        "petal": (238, 108, 42),
         "sky": "dawn",
     },
     "pine": {
-        "trunk": (98, 72, 54),
-        "branch": (122, 92, 68),
-        "leaves": [(46, 125, 75), (67, 160, 95), (34, 97, 58), (94, 186, 118)],
-        "petal": (180, 225, 255),
+        "trunk": (82, 58, 44),
+        "branch": (108, 78, 58),
+        "leaves": [(34, 112, 64), (56, 148, 86), (24, 84, 48), (88, 178, 112)],
+        "petal": (195, 232, 255),
         "sky": "night",
     },
 }
 
 SKIES = {
     "day": {
-        "top": (38, 96, 168),
-        "mid": (92, 162, 218),
-        "bot": (186, 222, 240),
-        "mtn": (58, 94, 126),
-        "ground": (46, 92, 58),
-        "orb_col": (255, 232, 140),
-        "orb_char": "☀",
-        "stars": 0.0,
-        "cloud": (245, 250, 255),
+        "top": (32, 86, 158), "mid": (86, 156, 216), "bot": (192, 226, 242),
+        "mtn_far": (98, 134, 168), "mtn_near": (52, 86, 116), "ground": (42, 88, 54),
+        "orb_col": (255, 234, 145), "orb_char": "☀", "stars": 0.0, "cloud": (246, 251, 255),
     },
     "dusk": {
-        "top": (28, 24, 66),
-        "mid": (132, 64, 108),
-        "bot": (238, 136, 92),
-        "mtn": (44, 32, 62),
-        "ground": (34, 56, 48),
-        "orb_col": (255, 176, 112),
-        "orb_char": "◉",
-        "stars": 0.35,
-        "cloud": (235, 165, 155),
+        "top": (22, 18, 56), "mid": (128, 58, 104), "bot": (242, 132, 86),
+        "mtn_far": (78, 54, 92), "mtn_near": (38, 28, 54), "ground": (28, 48, 44),
+        "orb_col": (255, 178, 108), "orb_char": "◉", "stars": 0.35, "cloud": (242, 168, 154),
     },
     "night": {
-        "top": (8, 12, 28),
-        "mid": (16, 26, 54),
-        "bot": (28, 44, 78),
-        "mtn": (18, 26, 44),
-        "ground": (20, 42, 36),
-        "orb_col": (238, 242, 255),
-        "orb_char": "☾",
-        "stars": 1.0,
-        "cloud": (58, 76, 112),
+        "top": (6, 10, 24), "mid": (14, 24, 50), "bot": (26, 42, 76),
+        "mtn_far": (24, 36, 62), "mtn_near": (14, 22, 38), "ground": (18, 38, 34),
+        "orb_col": (238, 244, 255), "orb_char": "☾", "stars": 1.0, "cloud": (54, 74, 112),
     },
     "dawn": {
-        "top": (36, 44, 88),
-        "mid": (148, 104, 132),
-        "bot": (246, 196, 148),
-        "mtn": (56, 54, 82),
-        "ground": (42, 68, 52),
-        "orb_col": (255, 218, 156),
-        "orb_char": "◐",
-        "stars": 0.2,
-        "cloud": (250, 218, 206),
+        "top": (30, 38, 82), "mid": (144, 98, 128), "bot": (248, 194, 144),
+        "mtn_far": (92, 78, 112), "mtn_near": (48, 46, 72), "ground": (36, 62, 48),
+        "orb_col": (255, 218, 154), "orb_char": "◐", "stars": 0.2, "cloud": (252, 220, 206),
     },
 }
 
@@ -99,21 +75,27 @@ class BonsaiScene:
         self.sky_mode = sky_mode
         self.theme = THEMES[self.theme_name]
         self.segments, self.leaves, self.petals, self.fireflies = [], [], [], []
-        self.base_x = self.w / 2
+        self.base_x = self.w * 0.48
         self.base_y = self.h - 6
         self.gust = 0.0
         self.stars = [
-            (random.randint(0, self.w - 1), random.randint(0, max(2, int(self.h * 0.45))), random.uniform(0, 6.28), random.choice(["·", "✦", "✧"]))
-            for _ in range(max(12, (self.w * self.h) // 110))
+            (random.randint(0, self.w - 1), random.randint(0, max(2, int(self.h * 0.48))), random.uniform(0, 6.28), random.choice(["·", "✦", "✧", "."]))
+            for _ in range(max(24, (self.w * self.h) // 65))
         ]
         self.clouds = [
-            [random.uniform(0, self.w), random.uniform(1, max(3, self.h * 0.24)), random.uniform(7, 16), random.uniform(0.18, 0.45)]
-            for _ in range(4)
+            [random.uniform(0, self.w + 24), random.uniform(1, max(3, self.h * 0.26)), random.uniform(10, 22), random.uniform(0.14, 0.36), layer]
+            for layer in (0, 1)
+            for _ in range(3)
         ]
-        self.ridge = [
-            int(self.h * 0.64 + math.sin(x * 0.045) * 4.5 + math.cos(x * 0.11 + 1.4) * 2.2 + math.sin(x * 0.23) * 1.1)
+        self.ridge_far = [
+            int(self.h * 0.58 + math.sin(x * 0.032 + 0.7) * 5.0 + math.cos(x * 0.085) * 2.4)
             for x in range(self.w)
         ]
+        self.ridge_near = [
+            int(self.h * 0.69 + math.sin(x * 0.055 + 2.1) * 3.4 + math.cos(x * 0.14) * 1.6)
+            for x in range(self.w)
+        ]
+        self.ground_moss = [random.choice([" ", " ", "▁", "‗", "草" if False else "·"]) for _ in range(self.w)]
         self._generate_tree()
 
     def set_theme(self, name):
@@ -129,57 +111,56 @@ class BonsaiScene:
             i = int(cycle)
             frac = cycle - i
             a, b = SKIES[SKY_ORDER[i]], SKIES[SKY_ORDER[(i + 1) % len(SKY_ORDER)]]
-            blended = {
-                "top": lerp_rgb(a["top"], b["top"], frac),
-                "mid": lerp_rgb(a["mid"], b["mid"], frac),
-                "bot": lerp_rgb(a["bot"], b["bot"], frac),
-                "mtn": lerp_rgb(a["mtn"], b["mtn"], frac),
-                "ground": lerp_rgb(a["ground"], b["ground"], frac),
-                "orb_col": lerp_rgb(a["orb_col"], b["orb_col"], frac),
-                "orb_char": a["orb_char"] if frac < 0.5 else b["orb_char"],
-                "stars": a["stars"] * (1 - frac) + b["stars"] * frac,
-                "cloud": lerp_rgb(a["cloud"], b["cloud"], frac),
-            }
-            return blended, f"auto:{SKY_ORDER[i]}"
+            return {
+                k: (a[k] if frac < 0.5 else b[k]) if k == "orb_char"
+                else (a[k] * (1 - frac) + b[k] * frac) if k == "stars"
+                else lerp_rgb(a[k], b[k], frac)
+                for k in a
+            }, f"auto:{SKY_ORDER[i]}"
         return SKIES[self.theme["sky"]], self.theme["sky"]
 
     def _generate_tree(self):
         self.segments.clear()
         self.leaves.clear()
         max_depth = 6
-        trunk_len = max(5, int(self.h * 0.23))
+        trunk_len = max(7, int(self.h * 0.30))
 
         def grow(x, y, angle, length, depth):
             if depth > max_depth or length < 1.2:
                 return
-            steps = max(2, int(length * 2))
+            steps = max(3, int(length * 2.2))
             cx, cy = x, y
             for s in range(steps):
                 t = s / steps
-                wobble = math.sin(t * math.pi + depth) * 0.12
-                nx = cx + math.sin(angle + wobble) * 0.55
-                ny = cy - math.cos(angle + wobble) * 0.35
-                char = "█" if depth <= 1 else ("▓" if depth == 2 else ("▒" if depth == 3 else "•"))
+                wobble = math.sin(t * math.pi + depth * 0.7) * 0.16
+                nx = cx + math.sin(angle + wobble) * 0.52
+                ny = cy - math.cos(angle + wobble) * 0.34
+                thick = max(0, 2 - depth // 2)
+                char = "█" if depth == 0 else ("▓" if depth <= 2 else ("▒" if depth <= 4 else "•"))
                 color = self.theme["trunk"] if depth <= 2 else self.theme["branch"]
-                self.segments.append((nx, ny, depth, max_depth, char, color))
+                self.segments.append((nx, ny, depth, max_depth, char, color, thick))
                 cx, cy = nx, ny
 
-            if depth >= 4:
-                for _ in range(random.randint(5, 9)):
-                    ox = cx + random.uniform(-3.8, 3.8)
-                    oy = cy + random.uniform(-1.8, 1.8)
-                    ch = random.choice(["✿", "❀", "✦", "•", "·", "o"])
+            if depth >= 3:
+                count = random.randint(9, 15) if depth >= 4 else random.randint(4, 7)
+                for _ in range(count):
+                    ang = random.uniform(0, math.tau)
+                    rad_x = random.uniform(0.6, 5.2)
+                    rad_y = random.uniform(0.3, 2.3)
+                    ox = cx + math.cos(ang) * rad_x
+                    oy = cy + math.sin(ang) * rad_y
+                    ch = random.choice(["✿", "❀", "✦", "●", "◍", "•", "*"])
                     col = random.choice(self.theme["leaves"])
-                    self.leaves.append((ox, oy, ch, col, random.uniform(0, 6.28), 0.35 + depth * 0.14))
+                    self.leaves.append((ox, oy, ch, col, random.uniform(0, math.tau), 0.35 + depth * 0.15))
 
             if depth < max_depth:
-                spread = random.uniform(0.32, 0.58)
+                spread = random.uniform(0.34, 0.62)
                 grow(cx, cy, angle - spread, length * random.uniform(0.68, 0.82), depth + 1)
                 grow(cx, cy, angle + spread, length * random.uniform(0.68, 0.82), depth + 1)
-                if random.random() < 0.35:
-                    grow(cx, cy, angle + random.uniform(-0.18, 0.18), length * 0.72, depth + 1)
+                if random.random() < 0.45:
+                    grow(cx, cy, angle + random.uniform(-0.22, 0.22), length * 0.74, depth + 1)
 
-        grow(self.base_x, self.base_y, random.uniform(-0.12, 0.12), trunk_len, 0)
+        grow(self.base_x, self.base_y, random.uniform(-0.14, 0.14), trunk_len, 0)
 
     def _spawn_petal(self):
         if not self.leaves:
@@ -187,10 +168,11 @@ class BonsaiScene:
         lx, ly, *_ = random.choice(self.leaves)
         self.petals.append([
             lx, ly,
-            random.uniform(0.12, 0.42),
-            random.uniform(0.08, 0.20),
+            random.uniform(0.10, 0.38),
+            random.uniform(0.07, 0.18),
             "❄" if self.theme_name == "pine" else random.choice(["·", "˚", "✿", "°"]),
-            random.uniform(0, 6.28),
+            random.uniform(0, math.tau),
+            False,
         ])
 
     def render_frame(self, t, grow_progress):
@@ -198,20 +180,17 @@ class BonsaiScene:
         self.gust *= 0.94
         wind = math.sin(t * 1.1) * 0.8 + math.sin(t * 2.3) * 0.25 + self.gust
 
-        # Base sky gradient + ground buffer
         bg_grid = [[(0, 0, 0) for _ in range(self.w)] for _ in range(self.h)]
         fg_grid = [[(" ", None) for _ in range(self.w)] for _ in range(self.h)]
 
-        ground_y = int(self.base_y) + 3
+        ground_y = min(self.h - 2, int(self.base_y) + 3)
         for y in range(self.h):
             if y >= ground_y:
-                col = sky["ground"]
+                depth_t = (y - ground_y) / max(1, self.h - ground_y)
+                col = lerp_rgb(sky["ground"], tuple(max(0, c - 18) for c in sky["ground"]), depth_t)
             else:
                 ratio = y / max(1, ground_y - 1)
-                if ratio < 0.55:
-                    col = lerp_rgb(sky["top"], sky["mid"], ratio / 0.55)
-                else:
-                    col = lerp_rgb(sky["mid"], sky["bot"], (ratio - 0.55) / 0.45)
+                col = lerp_rgb(sky["top"], sky["mid"], ratio / 0.55) if ratio < 0.55 else lerp_rgb(sky["mid"], sky["bot"], (ratio - 0.55) / 0.45)
             for x in range(self.w):
                 bg_grid[y][x] = col
 
@@ -223,81 +202,109 @@ class BonsaiScene:
         # Stars
         if sky["stars"] > 0.05:
             for sx, sy, phase, sch in self.stars:
-                if sy < self.ridge[sx] - 1:
+                if sy < self.ridge_far[sx] - 1:
                     twinkle = 0.5 + 0.5 * math.sin(t * 3.2 + phase)
-                    if twinkle * sky["stars"] > 0.35:
-                        sc = lerp_rgb(sky["mid"], (255, 252, 235), twinkle * sky["stars"])
-                        put(sx, sy, sch, sc)
+                    if twinkle * sky["stars"] > 0.28:
+                        put(sx, sy, sch, lerp_rgb(sky["mid"], (255, 252, 238), twinkle * sky["stars"]))
 
-        # Sun / Moon
-        orb_x = int(self.w * 0.8)
-        orb_y = max(3, int(self.h * 0.18))
+        # Sun / Moon with soft halo
+        orb_x, orb_y = int(self.w * 0.84), max(3, int(self.h * 0.17))
+        for dy in range(-1, 2):
+            for dx in range(-2, 3):
+                if dx * dx + dy * dy <= 3:
+                    ix, iy = orb_x + dx, orb_y + dy
+                    if 0 <= ix < self.w and 0 <= iy < self.h:
+                        bg_grid[iy][ix] = lerp_rgb(bg_grid[iy][ix], sky["orb_col"], 0.28)
         put(orb_x, orb_y, sky["orb_char"], sky["orb_col"])
 
-        # Drifting clouds
+        # Clouds (two parallax layers)
         for cl in self.clouds:
-            cl[0] = (cl[0] + cl[3] + wind * 0.25) % (self.w + 20)
-            cx, cy, cw = int(cl[0]) - 10, int(cl[1]), int(cl[2])
+            speed = cl[3] * (0.6 if cl[4] == 0 else 1.25)
+            cl[0] = (cl[0] + speed + wind * 0.2) % (self.w + 28)
+            cx, cy, cw = int(cl[0]) - 14, int(cl[1]), int(cl[2])
+            alpha = 0.42 if cl[4] == 0 else 0.78
             for dx in range(cw):
                 edge = 1.0 - abs((dx / max(1, cw - 1)) * 2 - 1)
-                if edge > 0.25:
-                    put(cx + dx, cy, "▄" if edge > 0.65 else "░", lerp_rgb(bg_grid[cy][cx + dx] if 0 <= cx + dx < self.w else sky["mid"], sky["cloud"], 0.72))
+                if edge > 0.22:
+                    ix = cx + dx
+                    if 0 <= ix < self.w and 0 <= cy < self.h:
+                        put(ix, cy, "▄" if edge > 0.6 else "░", lerp_rgb(bg_grid[cy][ix], sky["cloud"], alpha))
 
-        # Mountain ridge
+        # Far & near mountain ridges
         for x in range(self.w):
-            ry = self.ridge[x]
-            for y in range(ry, ground_y):
-                shade = 0.82 + 0.18 * ((y - ry) / max(1, ground_y - ry))
-                bg_grid[y][x] = tuple(min(255, int(c * shade)) for c in sky["mtn"])
-            if 0 <= ry < self.h:
-                put(x, ry, "▔", lerp_rgb(sky["mtn"], sky["bot"], 0.22))
+            rf = self.ridge_far[x]
+            for y in range(rf, ground_y):
+                bg_grid[y][x] = lerp_rgb(sky["mtn_far"], sky["bot"], 0.16 * (1 - (y - rf) / max(1, ground_y - rf)))
+            rn = self.ridge_near[x]
+            for y in range(rn, ground_y):
+                bg_grid[y][x] = lerp_rgb(sky["mtn_near"], sky["ground"], 0.12 * ((y - rn) / max(1, ground_y - rn)))
+            if 0 <= rn < self.h:
+                put(x, rn, "▔", lerp_rgb(sky["mtn_near"], sky["bot"], 0.2))
 
-        # Moss / grass strip
+        # Stone lantern on the left
+        lx = max(4, int(self.w * 0.16))
+        ly = ground_y - 1
+        lantern_col = (128, 132, 140)
+        for dy in range(0, 5):
+            put(lx, ly - dy, "█" if dy in (0, 4) else "│", lantern_col)
+        put(lx - 1, ly - 4, "▄", lantern_col)
+        put(lx + 1, ly - 4, "▄", lantern_col)
+        put(lx, ly - 3, "✦", (255, 224, 130) if sky["stars"] > 0.25 else (195, 200, 208))
+
+        # Ground moss
         for x in range(self.w):
             if ground_y < self.h:
-                put(x, ground_y, random.choice([" ", " ", " ", "▁", "‗"]), (115, 168, 112))
+                put(x, ground_y, self.ground_moss[x], (108, 166, 106))
 
-        # Pot
+        # Ceramic bonsai pot (solid soil, no gaps)
         pot_y = int(self.base_y)
-        pot_w = min(26, max(16, int(self.w * 0.28)))
+        pot_w = min(32, max(20, int(self.w * 0.30)))
         px = int(self.base_x - pot_w // 2)
-        pot_col, rim_col, soil_col = (145, 92, 68), (180, 120, 90), (72, 52, 42)
+        pot_col, rim_col, soil_col = (138, 86, 62), (178, 118, 88), (64, 44, 34)
         for i in range(pot_w):
-            put(px + i, pot_y, "▄", soil_col if 2 < i < pot_w - 3 else rim_col)
+            put(px + i, pot_y, "▄", soil_col if 2 <= i <= pot_w - 3 else rim_col)
             put(px + i, pot_y + 1, "▀", rim_col)
         for i in range(2, pot_w - 2):
             put(px + i, pot_y + 2, "█", pot_col)
         for i in range(4, pot_w - 4):
             put(px + i, pot_y + 3, "▀", pot_col)
 
-        # Tree branches
-        for x, y, depth, max_d, ch, col in self.segments[:int(len(self.segments) * grow_progress)]:
-            put(x + (depth / max_d) ** 2 * wind * 0.65, y, ch, col)
+        # Tree trunk & branches
+        for x, y, depth, max_d, ch, col, thick in self.segments[:int(len(self.segments) * grow_progress)]:
+            sway = (depth / max_d) ** 2 * wind * 0.65
+            put(x + sway, y, ch, col)
+            if thick >= 1 and depth <= 1:
+                put(x + sway + 0.7, y, "▓", col)
 
-        # Leaves
-        if grow_progress > 0.45:
-            leaf_ratio = min(1.0, (grow_progress - 0.45) / 0.55)
-            for lx, ly, ch, col, phase, amp in self.leaves[:int(len(self.leaves) * leaf_ratio)]:
-                put(lx + wind * amp + math.sin(t * 2.2 + phase) * 0.25, ly + math.cos(t * 1.6 + phase) * 0.08, ch, col)
+        # Canopy leaves
+        if grow_progress > 0.35:
+            leaf_ratio = min(1.0, (grow_progress - 0.35) / 0.65)
+            for lx_p, ly_p, ch, col, phase, amp in self.leaves[:int(len(self.leaves) * leaf_ratio)]:
+                put(lx_p + wind * amp + math.sin(t * 2.2 + phase) * 0.25, ly_p + math.cos(t * 1.6 + phase) * 0.08, ch, col)
 
-        # Petals / snow
-        spawn_prob = 0.45 if abs(self.gust) > 0.8 else 0.22
-        if grow_progress >= 1.0 and random.random() < spawn_prob and len(self.petals) < 42:
+        # Falling petals / snow (settle briefly on ground)
+        spawn_prob = 0.5 if abs(self.gust) > 0.8 else 0.26
+        if grow_progress >= 1.0 and random.random() < spawn_prob and len(self.petals) < 55:
             self._spawn_petal()
 
         alive = []
         for p in self.petals:
-            p[0] += p[2] + wind * 0.28 + math.sin(t * 2 + p[5]) * 0.14
-            p[1] += p[3]
+            if not p[6]:
+                p[0] += p[2] + wind * 0.28 + math.sin(t * 2 + p[5]) * 0.14
+                p[1] += p[3]
+                if p[1] >= ground_y:
+                    p[1] = ground_y
+                    p[6] = t + random.uniform(1.5, 4.0)
             if 0 <= p[0] < self.w and 0 <= p[1] < self.h:
                 put(p[0], p[1], p[4], self.theme["petal"])
-                alive.append(p)
+                if not p[6] or t < p[6]:
+                    alive.append(p)
         self.petals = alive
 
-        # Fireflies at night/dusk
-        if sky["stars"] > 0.3 and grow_progress >= 1.0:
-            if len(self.fireflies) < 8 and random.random() < 0.08:
-                self.fireflies.append([random.uniform(2, self.w - 3), random.uniform(ground_y - 12, ground_y - 1), random.uniform(0, 6.28)])
+        # Fireflies
+        if sky["stars"] > 0.25 and grow_progress >= 0.8:
+            if len(self.fireflies) < 12 and random.random() < 0.12:
+                self.fireflies.append([random.uniform(2, self.w - 3), random.uniform(max(2, ground_y - 14), ground_y - 1), random.uniform(0, math.tau)])
             alive_ff = []
             for ff in self.fireflies:
                 ff[0] += math.sin(t * 1.7 + ff[2]) * 0.35
@@ -308,14 +315,11 @@ class BonsaiScene:
                     alive_ff.append(ff)
             self.fireflies = alive_ff
 
-        # HUD line
-        hud = f" bonsai-live v0.2.0 | theme:{self.theme_name} | sky:{sky_label} | [t]heme [s]ky [g]ust [r]egrow [q]uit "
-        hud = hud[:self.w]
+        hud = f" bonsai-live v0.3.0 | theme:{self.theme_name} | sky:{sky_label} | [t]heme [s]ky [g]ust [r]egrow [q]uit "[:self.w]
 
         lines = []
         for y in range(self.h):
-            out = []
-            last_style = None
+            out, last_style = [], None
             for x in range(self.w):
                 bg = bg_grid[y][x]
                 ch, fg = fg_grid[y][x]
@@ -336,19 +340,16 @@ def read_key():
     return None
 
 def main():
-    theme = "sakura"
-    sky = "auto"
+    theme, sky = "sakura", "auto"
     args = sys.argv[1:]
     i = 0
     while i < len(args):
         if args[i] == "--sky" and i + 1 < len(args):
-            sky = args[i + 1]
-            i += 2
+            sky, i = args[i + 1], i + 2
         elif args[i] in THEMES:
-            theme = args[i]
-            i += 1
+            theme, i = args[i], i + 1
         else:
-            print(f"Usage: bonsai-live [sakura|maple|pine] [--sky auto|day|dusk|night|dawn]")
+            print("Usage: bonsai-live [sakura|maple|pine] [--sky auto|day|dusk|night|dawn]")
             sys.exit(1)
 
     running = True
@@ -369,7 +370,7 @@ def main():
 
     sys.stdout.write(ALT_SCREEN_ON + HIDE_CURSOR)
     sys.stdout.flush()
-    start, grow_duration = time.time(), 3.5
+    start, grow_duration = time.time(), 3.2
 
     try:
         while running:
@@ -383,7 +384,7 @@ def main():
                 idx = SKY_ORDER.index(scene.sky_mode) if scene.sky_mode in SKY_ORDER else -1
                 scene.sky_mode = "auto" if idx == len(SKY_ORDER) - 1 else SKY_ORDER[idx + 1]
             elif key == "g":
-                scene.gust = 2.6 if scene.gust >= 0 else -2.6
+                scene.gust = 2.8 if scene.gust >= 0 else -2.8
             elif key == "r":
                 scene._generate_tree()
                 scene.petals.clear()
